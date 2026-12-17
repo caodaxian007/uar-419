@@ -60,9 +60,12 @@ extern int      g_victim_fd;    /* race OK 后的 victim（悬挂 root 持有者
 extern int      g_q_fd;
 extern int      g_old_fd;
 extern unsigned g_victim_ooo;
+extern int      g_race_old_cpu; /* old 线程所在 CPU（V 在该 CPU 上被释放） */
+extern int      g_race_q_cpu;   /* q 车道所在 CPU（L/V fclone 分配地） */
 extern int      g_aux_tx;       /* aux pair（leak 用） */
 extern int      g_aux_rx;
 extern uint64_t g_kaslr_slide;
+extern unsigned g_filter_len;   /* 热 cBPF 实际长度（按 optmem_max 自适应） */
 
 struct sock_filter;
 struct sock_filter *uar_build_hot_filter(void);  /* uaf_143204.c */
