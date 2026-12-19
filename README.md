@@ -48,6 +48,10 @@ CVE-2026-143204（TCP ofo 红黑树 UAF）+ CVE-2026-143466（IPV6_ADDRFORM → 
 **modprobe_path/core_pattern 路线锁死**，落地走 cred 直写（复用 e 的偏移与语义，
 4.19 `cred->security` 单 blob 直取，无 SELINUX_BLOB_SIZES）。
 
+KASLR 适配：leak 解除 slide 后，经 pipe 的 `PIPE_BUF_FLAG_CAN_MERGE` 向同一数据页
+追加写入 slide 正确的 fake skb/cred（二段写入）；`UAR_KASLR_MAX` 放宽到 arm64 39-bit
+VA 的实际随机化范围（~256GB）。QEMU 开启 KASLR（实测 slide≈0x106f800000）已验证 stage=3。
+
 目标内核 `CONFIG_SYSVIPC=n` 且 `CONFIG_SLAB_MERGE_DEFAULT=n`，上游 msg_msg
 重占 fclone 槽的路线不可用，故 `land_cred.c` 实现路径 B：`add_key`(1000B payload)
 重占 B head（kmalloc-1024），在 shinfo.frag_list 指向 pipe 数据页内预埋的 fake

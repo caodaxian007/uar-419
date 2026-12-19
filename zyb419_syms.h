@@ -18,7 +18,7 @@
 
 /* KASLR：RANDOMIZE_BASE=y，PMD 粒度对齐 */
 #define UAR_KASLR_ALIGN           0x200000UL
-#define UAR_KASLR_MAX             0x40000000UL
+#define UAR_KASLR_MAX             0x4000000000UL  /* arm64 39-bit VA：线性映射随机化可达 ~256GB */
 
 /* ---- 文本符号（kallsyms_b.txt） ---- */
 #define UAR_SYM_COMMIT_CREDS            0xffffff80080e0404UL
