@@ -10,9 +10,9 @@ CVE-2026-143204（TCP ofo 红黑树 UAF）+ CVE-2026-143466（IPV6_ADDRFORM → 
 | 偏移提取 | ✅ 完成 | 373 项 offsetof/sizeof，kbuild 交叉编译提取，与 e 的 74 项表交叉验证 ALL PASS |
 | slab 归属 | ✅ 完成 | 堆喷命门已查实（见下） |
 | 触发骨架 | ✅ 完成 | 143204 双序列 + 143466 ADDRFORM，真机时序待调 |
-| 泄露骨架 | ⚠️ 占位 | 读路径设计已定（skb->sk->sk_data_ready），实现待写 |
-| cred 落地 | ⚠️ 占位 | 偏移齐、思路照搬 e，待任意写原语 |
-| 竞态稳定化 | ❌ 未做 | 4 vCPU pin + ofo 灌入是核心难点 |
+| 泄露骨架 | ✅ QEMU 跑通 | sim42：slide=0x0；`skb->sk->sk_data_ready` 读路径 + order-3 frag page 重占 pipe bufs |
+| cred 落地 | ✅ QEMU 跑通 | sim42 stage=3：`CONFIG_SLAB_MERGE_DEFAULT=n` 下走路径 B（key spray 重占 B head → shinfo.frag_list → fake cred → `revert_creds`） |
+| 竞态稳定化 | ⚠️ 仿真通过 | QEMU 4 vCPU 竞态可复现；真机时序待调 |
 
 ## 偏移表
 
@@ -47,6 +47,13 @@ CVE-2026-143204（TCP ofo 红黑树 UAF）+ CVE-2026-143466（IPV6_ADDRFORM → 
 `CONFIG_STATIC_USERMODEHELPER=y` → `/system_ext/bin/aee_core_forwarder`
 **modprobe_path/core_pattern 路线锁死**，落地走 cred 直写（复用 e 的偏移与语义，
 4.19 `cred->security` 单 blob 直取，无 SELINUX_BLOB_SIZES）。
+
+目标内核 `CONFIG_SYSVIPC=n` 且 `CONFIG_SLAB_MERGE_DEFAULT=n`，上游 msg_msg
+重占 fclone 槽的路线不可用，故 `land_cred.c` 实现路径 B：`add_key`(1000B payload)
+重占 B head（kmalloc-1024），在 shinfo.frag_list 指向 pipe 数据页内预埋的 fake
+skb/cred；`close(aux_rx)` 触发 `skb_release_data → kfree_skb_list → destructor
+= revert_creds(fake)`。QEMU 实测 `sizeof(sk_buff)=248`（users@0xf4、
+fclone_ref@fake+0xf8），fake_tsec 需置于可写 `.data`（rodata 会触发 RO write oops）。
 
 ## 构建
 
