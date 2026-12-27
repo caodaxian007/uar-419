@@ -112,3 +112,13 @@ make -C linux-4.19.191 M=$(pwd)/uar_offs ARCH=arm64 \
 aarch64-linux-gnu-readelf -sW uar_offs/uar_offs.o   # 符号 size = 偏移+1
 python3 uar_offs/parse.py                            # → zyb419_uar_offsets.json
 ```
+
+---
+
+## 许可证
+
+本仓库**原创源码、脚本、打包配置与文档**采用 [AGPL-3.0](LICENSE)（GNU Affero General Public License v3.0）授权：允许自由使用、修改与分发；若分发衍生作品或通过网络向用户提供修改后的程序交互，须同样以 AGPL-3.0 公开完整对应源码。
+
+- **第三方物料除外**：仓库内来自上游或社区的 ELF、`.frp`、`.ko`、APK、固件镜像、偏移表及上游代码片段，版权归各自原作者，仍遵循其原许可证，**不受本仓库 AGPL 授权覆盖**。
+- **不追溯**：本次变更自本提交起生效，此前已发布的版本仍按发布时的许可证有效。
+- **合规边界**：仅限自有设备的授权安全研究；开源许可证不构成对任何用途合法性的保证，使用后果自负。
